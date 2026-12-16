@@ -11,6 +11,7 @@
   "dependencies": {
     "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
+    "aos": "^2.3.4",
     "axios": "^1.22.0",
     "better-auth": "^1.7.30",
     "daisyui": "^5.8.3",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/aos": "^3.0.8",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20",
     "@types/react": "^19",
