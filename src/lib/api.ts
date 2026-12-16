@@ -86,6 +86,26 @@ export async function getJsonWithMeta<T>(
   }
 }
 
+/** Full envelope – used where the response `message` / `meta` matter. */
+export interface Envelope<T> {
+  data: T;
+  meta?: PageMeta;
+  message?: string;
+}
+
+export async function getEnvelope<T>(path: string): Promise<Envelope<T>> {
+  try {
+    const response = await api.get<ApiEnvelope<T>>(path);
+    return {
+      data: response.data.data,
+      meta: response.data.meta,
+      message: response.data.message,
+    };
+  } catch (error) {
+    throw new Error(apiErrorMessage(error));
+  }
+}
+
 export function postJson<T>(path: string, body?: unknown): Promise<T> {
   return request<T>("POST", path, body);
 }
