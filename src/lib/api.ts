@@ -40,6 +40,67 @@ api.interceptors.response.use(
   }
 );
 
+/* ------------------------------------------------------------------
+   Convenience wrappers – every page talks to the API through these.
+   They unwrap `{ success, data }` and throw the server's own message.
+   ------------------------------------------------------------------ */
+
+interface ApiEnvelope<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+  meta?: Record<string, unknown>;
+}
+
+async function request<T>(
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown
+): Promise<T> {
+  try {
+    const response = await api.request<ApiEnvelope<T>>({
+      method,
+      url: path,
+      data: body,
+    });
+    return response.data.data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error));
+  }
+}
+
+export function getJson<T>(path: string): Promise<T> {
+  return request<T>("GET", path);
+}
+
+/** Same as `getJson` but also returns `meta` (pagination info). */
+export async function getJsonWithMeta<T>(
+  path: string
+): Promise<{ data: T; meta: Record<string, unknown> | undefined }> {
+  try {
+    const response = await api.get<ApiEnvelope<T>>(path);
+    return { data: response.data.data, meta: response.data.meta };
+  } catch (error) {
+    throw new Error(apiErrorMessage(error));
+  }
+}
+
+export function postJson<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>("POST", path, body);
+}
+
+export function patchJson<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>("PATCH", path, body);
+}
+
+export function putJson<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>("PUT", path, body);
+}
+
+export function deleteJson<T>(path: string): Promise<T> {
+  return request<T>("DELETE", path);
+}
+
 /** Pulls the human readable message the API put in the response body. */
 export function apiErrorMessage(error: unknown, fallback = "Something went wrong"): string {
   if (axios.isAxiosError(error)) {
