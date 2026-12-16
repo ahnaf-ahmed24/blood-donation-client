@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   LifeLink design system
+   ------------------------------------------------------------------ */
+
+@plugin "daisyui" {
+  themes: lifelink --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "lifelink";
+  color-scheme: light;
+
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97.6% 0.003 250);
+  --color-base-300: oklch(93.4% 0.006 250);
+  --color-base-content: oklch(25% 0.014 255);
+
+  --color-primary: oklch(54% 0.215 25);
+  --color-primary-content: oklch(98% 0.005 25);
+
+  --color-secondary: oklch(51% 0.13 200);
+  --color-secondary-content: oklch(98% 0.005 200);
+
+  --color-accent: oklch(63% 0.135 70);
+  --color-accent-content: oklch(22% 0.03 70);
+
+  --color-neutral: oklch(27% 0.016 255);
+  --color-neutral-content: oklch(98% 0 0);
+
+  --color-info: oklch(60% 0.13 235);
+  --color-info-content: oklch(98% 0 0);
+  --color-success: oklch(58% 0.145 150);
+  --color-success-content: oklch(98% 0 0);
+  --color-warning: oklch(80% 0.145 78);
+  --color-warning-content: oklch(26% 0.03 78);
+  --color-error: oklch(53% 0.205 25);
+  --color-error-content: oklch(98% 0 0);
+
+  --radius-box: 1rem;
+  --radius-field: 0.625rem;
+  --radius-selector: 0.5rem;
+
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-heading: var(--font-jakarta), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 10px 30px -12px rgb(15 23 42 / 0.18);
+  --shadow-lift: 0 24px 50px -20px rgb(15 23 42 / 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+/* Consistent page rhythm – every section uses the same container width. */
+.container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 768px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+}
+
+/* Equal-height card grids (featured / donor results / stat cards). */
+.grid-equal {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+/* Slim, unobtrusive scrollbars that match the palette */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-base-300) transparent;
+}
+
+/* Reveal-on-scroll helper (AOS) stays hidden only when JS is available. */
+[data-aos] {
+  opacity: 1;
+}
