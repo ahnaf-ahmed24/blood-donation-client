@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { clearAccessToken, getAccessToken, readCachedToken } from "./token";
+import type { PageMeta } from "@/types";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001/api";
@@ -49,7 +50,7 @@ interface ApiEnvelope<T> {
   success: boolean;
   message?: string;
   data: T;
-  meta?: Record<string, unknown>;
+  meta?: PageMeta;
 }
 
 async function request<T>(
@@ -73,10 +74,10 @@ export function getJson<T>(path: string): Promise<T> {
   return request<T>("GET", path);
 }
 
-/** Same as `getJson` but also returns `meta` (pagination info). */
+/** Same as `getJson` but also returns pagination `meta`. */
 export async function getJsonWithMeta<T>(
   path: string
-): Promise<{ data: T; meta: Record<string, unknown> | undefined }> {
+): Promise<{ data: T; meta: PageMeta | undefined }> {
   try {
     const response = await api.get<ApiEnvelope<T>>(path);
     return { data: response.data.data, meta: response.data.meta };
