@@ -1,8 +1,9 @@
 import { toNextJsHandler } from "better-auth/next-js";
 import { auth, ensureDb } from "@/lib/auth-server";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// Cache Components (next.config.ts) does not allow the `runtime` / `dynamic`
+// route segment configs – Node.js is the default and the handler is request
+// driven (it reads cookies), so it is dynamic by nature.
 
 const handlers = toNextJsHandler(auth.handler);
 

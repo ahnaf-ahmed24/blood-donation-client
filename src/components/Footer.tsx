@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import {
@@ -33,7 +34,13 @@ const socials = [
 ];
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+  // `new Date()` at render time is an unstable value under Cache Components,
+  // so the copyright year is resolved after mount instead.
+  const [year, setYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
   return (
     <footer className="border-t border-base-300 bg-base-200/70">
@@ -121,7 +128,8 @@ export default function Footer() {
       <div className="border-t border-base-300">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-xs text-base-content/55 sm:flex-row">
           <p>
-            © {year} {site.name} – Blood Donation Application. All rights reserved.
+            © {year ? `${year} ` : ""}
+            {site.name} – Blood Donation Application. All rights reserved.
           </p>
           <p>
             Built to connect donors with the people who need them most.{" "}

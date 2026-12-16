@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { auth, ensureDb } from "@/lib/auth-server";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// Cache Components forbids the `runtime` / `dynamic` segment configs; this
+// handler reads the session cookie so it is request-driven either way.
 
 type ExtraFields = {
   role?: "donor" | "volunteer" | "admin";
