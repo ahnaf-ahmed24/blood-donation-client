@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, use, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -17,6 +16,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import RequireAuth from "@/components/RequireAuth";
+import Avatar from "@/components/Avatar";
 import PageLoader from "@/components/PageLoader";
 import { BloodGroupBadge, StatusBadge } from "@/components/Badges";
 import { getJson, deleteJson, postJson, patchJson, apiErrorMessage } from "@/lib/api";
@@ -341,17 +341,7 @@ function RequestDetailsContent({ id }: { id: string }) {
                 </p>
 
                 <div className="flex items-center gap-3 rounded-2xl bg-base-200/70 p-3.5">
-                  {profile?.avatar && (
-                    <span className="relative h-10 w-10 overflow-hidden rounded-full bg-base-300">
-                      <Image
-                        src={profile.avatar}
-                        alt=""
-                        fill
-                        sizes="40px"
-                        className="object-cover"
-                      />
-                    </span>
-                  )}
+                  <Avatar src={profile?.avatar} name={profile?.name ?? "You"} size={40} />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{profile?.name}</p>
                     <p className="truncate text-xs text-base-content/55">
