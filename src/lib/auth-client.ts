@@ -41,3 +41,27 @@ export const BLOOD_GROUPS = [
 ] as const;
 
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
+/**
+ * Registration payload for the custom `user.additionalFields` declared in
+ * `auth-server.ts` (bloodGroup / district / upazila / avatar).
+ *
+ * `createAuthClient()` cannot see the server-side schema, so the extra fields
+ * are declared here and cast once, in one place, instead of at every call site.
+ */
+export interface SignUpDonorInput {
+  name: string;
+  email: string;
+  password: string;
+  bloodGroup: string;
+  district: string;
+  upazila: string;
+  avatar: string;
+}
+
+/** BetterAuth sign-up with the LifeLink donor fields attached. */
+export function signUpDonor(input: SignUpDonorInput) {
+  return authClient.signUp.email(
+    input as unknown as Parameters<typeof authClient.signUp.email>[0]
+  );
+}
