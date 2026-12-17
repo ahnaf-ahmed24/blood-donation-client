@@ -143,6 +143,21 @@ h6 {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
 
+/* Bootstrap-era class names used across every form. DaisyUI 5 does not
+   define them, so without these rules the <label> stays display:inline
+   and silently drops its vertical margins — space-y-*, mt-* and mb-*
+   all rendered as 0px and crammed the fields together. Grid parents
+   masked it (grid items are blockified); flow containers did not. */
+@layer components {
+  .form-control {
+    display: block;
+  }
+
+  .label-text {
+    display: block;
+  }
+}
+
 .text-balance {
   text-wrap: balance;
 }
