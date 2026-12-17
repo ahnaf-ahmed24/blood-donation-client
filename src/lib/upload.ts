@@ -1,5 +1,7 @@
 "use client";
 
+import { IMGBB_API_KEY } from "./env";
+
 /**
  * Avatar upload helper.
  *
@@ -58,7 +60,7 @@ export function generateAvatar(name: string): string {
 
 /** True when ImageBB credentials are available in this build. */
 export function imageBbConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_IMGBB_API_KEY?.trim());
+  return Boolean(IMGBB_API_KEY);
 }
 
 /**
@@ -73,7 +75,7 @@ export async function uploadAvatar(
   name: string,
   onFallback?: () => string
 ): Promise<string> {
-  const key = process.env.NEXT_PUBLIC_IMGBB_API_KEY?.trim();
+  const key = IMGBB_API_KEY;
   if (!key) {
     return onFallback?.() ?? generateAvatar(name);
   }

@@ -1,9 +1,9 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { clearAccessToken, getAccessToken, readCachedToken } from "./token";
+import { API_BASE_URL } from "./env";
 import type { PageMeta } from "@/types";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001/api";
+export { API_BASE_URL };
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 

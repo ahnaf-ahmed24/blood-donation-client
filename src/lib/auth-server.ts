@@ -1,18 +1,22 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
+import {
+  BETTER_AUTH_SECRET,
+  BETTER_AUTH_URL,
+  MONGODB_URI,
+} from "./env-server";
 
 /**
  * BetterAuth server instance (MongoDB adapter).
  *
  * This module is imported ONLY from server code (route handlers / server
  * components) – the browser talks to it through `src/lib/auth-client.ts`.
+ * All secrets come from `src/lib/env-server.ts`, which refuses to start
+ * without them.
  */
 
-const mongoUri =
-  process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/lifelink";
-
-const client = new MongoClient(mongoUri, {
+const client = new MongoClient(MONGODB_URI, {
   serverSelectionTimeoutMS: 10000,
 });
 
@@ -31,8 +35,8 @@ export function ensureDb(): Promise<MongoClient> {
 
 export const auth = betterAuth({
   appName: "LifeLink Blood Donation",
-  secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  secret: BETTER_AUTH_SECRET,
+  baseURL: BETTER_AUTH_URL,
   database: mongodbAdapter(client.db()),
 
   emailAndPassword: {

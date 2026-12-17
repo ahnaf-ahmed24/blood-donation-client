@@ -1,10 +1,12 @@
+import { SITE } from "./env";
+
 /** Public site configuration – every value comes from an environment variable. */
 
 export const site = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME ?? "LifeLink",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+880 1700-000000",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@lifelink.example",
+  name: SITE.name,
+  url: SITE.url,
+  phone: SITE.phone,
+  email: SITE.email,
   tagline: "Give blood, give life.",
   description:
     "LifeLink connects voluntary blood donors with people who need blood – fast, transparent and free.",

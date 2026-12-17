@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { auth, ensureDb } from "@/lib/auth-server";
+import { JWT_EXPIRES_IN, JWT_SECRET } from "@/lib/env-server";
 
 // Cache Components forbids the `runtime` / `dynamic` segment configs; this
 // handler reads the session cookie so it is request-driven either way.
@@ -32,13 +33,6 @@ async function issueToken(request: Request) {
     }
 
     const user = session.user as typeof session.user & ExtraFields;
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      return NextResponse.json(
-        { success: false, message: "JWT_SECRET is not configured on the server" },
-        { status: 500 }
-      );
-    }
 
     const token = jwt.sign(
       {
@@ -46,9 +40,9 @@ async function issueToken(request: Request) {
         email: user.email,
         role: user.role ?? "donor",
       },
-      secret,
+      JWT_SECRET,
       {
-        expiresIn: (process.env.JWT_EXPIRES_IN ?? "7d") as jwt.SignOptions["expiresIn"],
+        expiresIn: JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
         issuer: "lifelink-api",
         audience: "lifelink-client",
       }
