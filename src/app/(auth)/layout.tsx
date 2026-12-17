@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 import Footer from "@/components/Footer";
 
 /**
@@ -15,9 +16,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <Link href="/" aria-label="LifeLink home">
             <Logo />
           </Link>
-          <Link href="/" className="btn btn-ghost btn-sm text-sm">
-            ← Back to home
-          </Link>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <Link href="/" className="btn btn-ghost btn-sm text-sm">
+              ← Back to home
+            </Link>
+          </div>
         </div>
       </header>
 

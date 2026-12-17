@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { site } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -69,6 +70,11 @@ export default function RootLayout({
       className={`${jakarta.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Applies the stored (or OS) theme while the HTML is still parsing,
+            so a dark-mode visitor never sees a light first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-base-100 text-base-content antialiased">
         <Providers>{children}</Providers>
       </body>

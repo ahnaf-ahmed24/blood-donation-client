@@ -6,6 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { FiLogOut, FiMenu, FiX, FiUser } from "react-icons/fi";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { initials } from "@/lib/format";
 
@@ -78,6 +79,7 @@ export default function Navbar() {
 
         {/* desktop actions */}
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           {isAuthenticated ? (
             <div className="dropdown dropdown-end">
               <div
@@ -161,7 +163,13 @@ export default function Navbar() {
                 </Link>
               </li>
             ))}
-            <li className="mt-2 border-t border-base-200 pt-3">
+            <li className="flex items-center justify-between border-t border-base-200 pt-3">
+              <span className="text-sm font-medium text-base-content/70">
+                Appearance
+              </span>
+              <ThemeToggle showLabel />
+            </li>
+            <li className="mt-1 pt-2">
               {isAuthenticated ? (
                 <div className="flex flex-col gap-2">
                   <Link

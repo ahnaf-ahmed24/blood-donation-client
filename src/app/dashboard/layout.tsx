@@ -19,6 +19,7 @@ import {
 import Logo from "@/components/Logo";
 import PageLoader from "@/components/PageLoader";
 import Avatar from "@/components/Avatar";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import type { Role } from "@/types";
 
@@ -168,7 +169,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </nav>
 
       {/* footer */}
-      <div className="shrink-0 border-t border-base-300 p-3">
+      <div className="shrink-0 space-y-1 border-t border-base-300 p-3">
+        <ThemeToggle
+          showLabel
+          className="h-10 w-full justify-start rounded-xl px-3.5 text-base-content/75 hover:bg-base-200 hover:text-base-content"
+        />
         <button
           type="button"
           onClick={() => void handleSignOut()}
@@ -201,7 +206,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <Logo size={28} withWordmark={false} />
           <span className="text-sm font-bold">Dashboard</span>
         </div>
-        <span className="badge badge-primary badge-sm capitalize">{profile.role}</span>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <span className="badge badge-primary badge-sm capitalize">{profile.role}</span>
+        </div>
       </header>
 
       {/* mobile drawer */}

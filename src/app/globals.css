@@ -5,7 +5,9 @@
    ------------------------------------------------------------------ */
 
 @plugin "daisyui" {
-  themes: lifelink --default;
+  /* `lifelink` is the zero-specificity default, so the server can render a
+     static page; `data-theme` switches the palette without a rebuild. */
+  themes: lifelink --default, lifelink-dark;
 }
 
 @plugin "daisyui/theme" {
@@ -37,6 +39,50 @@
   --color-warning-content: oklch(26% 0.03 78);
   --color-error: oklch(53% 0.205 25);
   --color-error-content: oklch(98% 0 0);
+
+  --radius-box: 1rem;
+  --radius-field: 0.625rem;
+  --radius-selector: 0.5rem;
+
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Dark counterpart of `lifelink`: same brand red, cool near-black surfaces
+   and brighter semantic colours so badges stay legible on dark cards. */
+@plugin "daisyui/theme" {
+  name: "lifelink-dark";
+  color-scheme: dark;
+
+  --color-base-100: oklch(17.5% 0.015 255);
+  --color-base-200: oklch(14.5% 0.015 255);
+  --color-base-300: oklch(23% 0.016 255);
+  --color-base-content: oklch(93.5% 0.007 255);
+
+  --color-primary: oklch(58% 0.215 25);
+  --color-primary-content: oklch(98% 0.005 25);
+
+  --color-secondary: oklch(60% 0.13 200);
+  --color-secondary-content: oklch(98% 0.005 200);
+
+  --color-accent: oklch(70% 0.135 70);
+  --color-accent-content: oklch(20% 0.03 70);
+
+  --color-neutral: oklch(24% 0.016 255);
+  --color-neutral-content: oklch(95% 0 0);
+
+  --color-info: oklch(68% 0.13 235);
+  --color-info-content: oklch(18% 0.03 235);
+
+  --color-success: oklch(66% 0.145 150);
+  --color-success-content: oklch(18% 0.03 150);
+
+  --color-warning: oklch(82% 0.145 78);
+  --color-warning-content: oklch(22% 0.05 78);
+
+  --color-error: oklch(62% 0.205 25);
+  --color-error-content: oklch(98% 0.005 25);
 
   --radius-box: 1rem;
   --radius-field: 0.625rem;
