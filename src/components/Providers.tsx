@@ -12,12 +12,19 @@ import { AuthProvider } from "@/context/AuthContext";
  */
 export default function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
+    // AOS strips every `data-aos` attribute from the DOM when it is disabled,
+    // which leaves React hydrating elements whose attributes a third party
+    // already removed. Reduced-motion visitors therefore get instant
+    // transitions instead of a disabled library, so the attributes stay ours.
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
     AOS.init({
-      duration: 650,
+      duration: reducedMotion ? 0 : 650,
       easing: "ease-out-cubic",
       once: true,
       offset: 80,
-      disable: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
   }, []);
 
