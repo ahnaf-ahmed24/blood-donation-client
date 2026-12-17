@@ -1,16 +1,15 @@
-"use client";
-
-import RequireAuth from "@/components/RequireAuth";
-import RequestForm from "@/components/dashboard/RequestForm";
+import CreateRequest from "./create-request";
 
 /**
- * Create a donation request (any active signed-in role).
- * Blocked accounts are rejected by the API and the form shows a notice.
+ * Auth-gated route: Creating a request requires a live session and an active account, so this
+ * segment is allowed to block a navigation.
+ *
+ * `instant = false` opts the segment out of instant-navigation
+ * validation - there is no meaningful static shell behind a session
+ * check, so the segment is allowed to render on demand.
  */
-export default function CreateDonationRequestPage() {
-  return (
-    <RequireAuth>
-      <RequestForm mode="create" />
-    </RequireAuth>
-  );
+export const instant = false;
+
+export default function Page() {
+  return <CreateRequest />;
 }
