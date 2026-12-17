@@ -3,9 +3,10 @@
 import RequireAuth from "@/components/RequireAuth";
 import RequestForm from "@/components/dashboard/RequestForm";
 import PageLoader from "@/components/PageLoader";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { getJson } from "@/lib/api";
 import type { DonationRequest } from "@/types";
+import useDeferredLoad from "@/hooks/useDeferredLoad";
 
 function EditForm({ id }: { id: string }) {
   const [request, setRequest] = useState<DonationRequest | null>(null);
@@ -20,9 +21,7 @@ function EditForm({ id }: { id: string }) {
     }
   }, [id]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useDeferredLoad(load);
 
   if (error) {
     return (

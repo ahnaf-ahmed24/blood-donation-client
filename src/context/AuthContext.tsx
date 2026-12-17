@@ -4,12 +4,12 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { authClient } from "@/lib/auth-client";
+import useDeferredLoad from "@/hooks/useDeferredLoad";
 import api from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/token";
 import type { ApiEnvelope, Profile } from "@/types";
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
+  const syncAuth = useCallback(() => {
     // Wait for BetterAuth to settle – redirecting earlier would bounce a
     // logged-in user to /login every time a private route is reloaded.
     if (isPending) return;
@@ -65,6 +65,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void loadProfile();
   }, [isPending, session, loadProfile]);
+
+  // Deferred through the shared hook so the effect body performs no
+  // synchronous state update (react-hooks/set-state-in-effect).
+  useDeferredLoad(syncAuth);
 
   const signOut = useCallback(async () => {
     try {

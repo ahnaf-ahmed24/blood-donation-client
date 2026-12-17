@@ -91,4 +91,6 @@ export async function getAccessToken(force = false): Promise<string | null> {
   return requestAccessToken();
 }
 
-export default { getAccessToken, clearAccessToken, decodeToken, readCachedToken };
+const tokenApi = { getAccessToken, clearAccessToken, decodeToken, readCachedToken };
+
+export default tokenApi;

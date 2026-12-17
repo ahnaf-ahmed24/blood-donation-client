@@ -1,7 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 /** Centred spinner used while a private route resolves its session. */
 export default function PageLoader({ label = "Loading…" }: { label?: string }) {
   return (

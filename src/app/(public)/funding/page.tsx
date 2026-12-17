@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { FiHeart, FiTrendingUp } from "react-icons/fi";
 import RequireAuth from "@/components/RequireAuth";
 import PageLoader from "@/components/PageLoader";
@@ -10,6 +10,7 @@ import GiveFundModal from "@/components/funding/GiveFundModal";
 import { getJsonWithMeta } from "@/lib/api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Funding, PageMeta } from "@/types";
+import useDeferredLoad from "@/hooks/useDeferredLoad";
 
 const LIMIT = 15;
 
@@ -38,9 +39,7 @@ function FundingContent() {
     }
   }, [page]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useDeferredLoad(load);
 
   function handleFunded() {
     setPage(1);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -23,6 +23,7 @@ import { getJson, deleteJson, postJson, patchJson, apiErrorMessage } from "@/lib
 import { formatDate, formatTime, timeAgo } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 import type { DonationRequest, DonationStatus } from "@/types";
+import useDeferredLoad from "@/hooks/useDeferredLoad";
 
 function RequestDetailsContent({ id }: { id: string }) {
   const router = useRouter();
@@ -47,9 +48,7 @@ function RequestDetailsContent({ id }: { id: string }) {
     }
   }, [id]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useDeferredLoad(load);
 
   const isOwner = Boolean(
     request && profile && request.createdBy === profile.id

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { FiSearch } from "react-icons/fi";
 import SectionHeading from "@/components/SectionHeading";
@@ -10,6 +10,7 @@ import PageLoader from "@/components/PageLoader";
 import { getJsonWithMeta } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/types";
 import type { DonationRequest, PageMeta } from "@/types";
+import useDeferredLoad from "@/hooks/useDeferredLoad";
 
 const LIMIT = 9;
 
@@ -40,9 +41,7 @@ export default function DonationRequestsPage() {
     }
   }, [page, bloodGroup]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useDeferredLoad(load);
 
   function selectBloodGroup(group: string) {
     setBloodGroup(group);
