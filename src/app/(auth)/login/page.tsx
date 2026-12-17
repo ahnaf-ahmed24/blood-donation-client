@@ -4,10 +4,11 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
-import { FiLock, FiMail } from "react-icons/fi";
+import { FiMail } from "react-icons/fi";
 import { authClient } from "@/lib/auth-client";
 import { getAccessToken } from "@/lib/token";
 import PageLoader from "@/components/PageLoader";
+import PasswordInput from "@/components/PasswordInput";
 
 function LoginForm() {
   const router = useRouter();
@@ -82,27 +83,19 @@ function LoginForm() {
           </span>
         </label>
 
-        <label className="form-control">
-          <span className="label-text mb-1.5 font-medium">
-            Password <span className="text-error">*</span>
-          </span>
-          <span className="relative block">
-            <FiLock
-              aria-hidden
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40"
-            />
-            <input
-              type="password"
-              autoComplete="current-password"
-              required
-              minLength={6}
-              value={form.password}
-              onChange={(event) => update("password", event.target.value)}
-              placeholder="••••••••"
-              className="input input-bordered w-full pl-10"
-            />
-          </span>
-        </label>
+        <PasswordInput
+          label={
+            <>
+              Password <span className="text-error">*</span>
+            </>
+          }
+          value={form.password}
+          onChange={(value) => update("password", value)}
+          placeholder="••••••••"
+          autoComplete="current-password"
+          required
+          minLength={6}
+        />
 
         <button
           type="submit"

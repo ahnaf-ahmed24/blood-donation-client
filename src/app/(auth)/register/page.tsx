@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { FiCamera, FiLock, FiMail, FiUser } from "react-icons/fi";
+import { FiCamera, FiMail, FiUser } from "react-icons/fi";
 import { BLOOD_GROUPS, signUpDonor } from "@/lib/auth-client";
+import PasswordInput from "@/components/PasswordInput";
 import { getAccessToken } from "@/lib/token";
 import { districtNames, upazilaNamesFor } from "@/lib/locations";
 import { generateAvatar, imageBbConfigured, uploadAvatar } from "@/lib/upload";
@@ -293,49 +294,33 @@ export default function RegisterPage() {
 
         {/* password */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="form-control">
-            <span className="label-text mb-1.5 font-medium">
-              Password <span className="text-error">*</span>
-            </span>
-            <span className="relative block">
-              <FiLock
-                aria-hidden
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40"
-              />
-              <input
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(event) => update("password", event.target.value)}
-                placeholder="Min. 6 characters"
-                className="input input-bordered w-full pl-10"
-              />
-            </span>
-          </label>
+          <PasswordInput
+            label={
+              <>
+                Password <span className="text-error">*</span>
+              </>
+            }
+            value={form.password}
+            onChange={(value) => update("password", value)}
+            placeholder="Min. 6 characters"
+            autoComplete="new-password"
+            required
+            minLength={6}
+          />
 
-          <label className="form-control">
-            <span className="label-text mb-1.5 font-medium">
-              Confirm password <span className="text-error">*</span>
-            </span>
-            <span className="relative block">
-              <FiLock
-                aria-hidden
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40"
-              />
-              <input
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={form.confirm}
-                onChange={(event) => update("confirm", event.target.value)}
-                placeholder="Repeat the password"
-                className="input input-bordered w-full pl-10"
-              />
-            </span>
-          </label>
+          <PasswordInput
+            label={
+              <>
+                Confirm password <span className="text-error">*</span>
+              </>
+            }
+            value={form.confirm}
+            onChange={(value) => update("confirm", value)}
+            placeholder="Repeat the password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+          />
         </div>
 
         <button
