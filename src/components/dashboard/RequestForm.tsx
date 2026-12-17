@@ -143,7 +143,6 @@ export default function RequestForm({ mode, initial }: Props) {
       <form
         onSubmit={handleSubmit}
         className="grid gap-6 lg:grid-cols-[1fr_20rem]"
-        aria-disabled={blocked}
       >
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-soft sm:p-6">
           {/* requester – read only */}

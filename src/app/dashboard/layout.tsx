@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -63,10 +63,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Close the drawer whenever the route changes.
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [pathname]);
+  // The drawer is closed by the events that make it irrelevant — a nav link,
+  // the backdrop or the close button — rather than by an effect on `pathname`.
 
   // AuthContext already waits for BetterAuth, so a reload of any private
   // dashboard route keeps the user on that route (no premature redirect).
@@ -153,6 +151,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={() => setDrawerOpen(false)}
                   className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-primary text-primary-content shadow-soft"

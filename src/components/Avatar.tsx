@@ -20,8 +20,8 @@ export default function Avatar({ src, name, size = 48, className = "" }: Props) 
   const sizing = { width: size, height: size };
 
   if (src?.startsWith("data:")) {
-    // eslint-disable-next-line @next/next/no-img-element -- data: URIs are not optimisable
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- data: URIs cannot be optimised
       <img
         src={src}
         alt={name}

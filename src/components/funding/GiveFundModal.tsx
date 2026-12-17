@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
@@ -26,21 +26,26 @@ interface Props {
  * contribution is recorded directly, so the page works out of the box.
  */
 export default function GiveFundModal({ open, onClose, onFunded }: Props) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <FundDialog key="give-fund" onClose={onClose} onFunded={onFunded} />
+      )}
+    </AnimatePresence>
+  );
+}
+
+/**
+ * Mounted only while the modal is open, so every visit starts on step 1 with
+ * fresh state — no "reset when `open` changes" effect is needed.
+ */
+function FundDialog({ onClose, onFunded }: Omit<Props, "open">) {
   const [step, setStep] = useState<1 | 2>(1);
   const [amount, setAmount] = useState<number>(25);
   const [custom, setCustom] = useState("");
   const [session, setSession] = useState<CheckoutSession | null>(null);
   const [stripePromise, setStripePromise] = useState<Stripe | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!open) {
-      setStep(1);
-      setSession(null);
-      setCustom("");
-      setBusy(false);
-    }
-  }, [open]);
 
   async function startCheckout(event: FormEvent) {
     event.preventDefault();
@@ -86,134 +91,130 @@ export default function GiveFundModal({ open, onClose, onFunded }: Props) {
   const finalAmount = Number(custom || amount);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-4"
-          onClick={() => !busy && onClose()}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Give a fund"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: "spring", stiffness: 380, damping: 30 }}
-            onClick={(event) => event.stopPropagation()}
-            className="my-8 w-full max-w-lg overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-lift"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-4"
+      onClick={() => !busy && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Give a fund"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 16 }}
+        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+        onClick={(event) => event.stopPropagation()}
+        className="my-8 w-full max-w-lg overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-lift"
+      >
+        <div className="flex items-center justify-between bg-primary px-6 py-4 text-primary-content">
+          <h2 className="text-lg font-bold">Give a fund</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            aria-label="Close"
+            className="btn btn-ghost btn-sm btn-square text-primary-content"
           >
-            <div className="flex items-center justify-between bg-primary px-6 py-4 text-primary-content">
-              <h2 className="text-lg font-bold">Give a fund</h2>
+            <FiX aria-hidden />
+          </button>
+        </div>
+
+        <div className="px-6 py-5">
+          {step === 1 || !session ? (
+            <form onSubmit={startCheckout} className="space-y-5">
+              <div>
+                <p className="text-sm text-base-content/65">
+                  Choose an amount – every contribution keeps donation camps,
+                  transport and screening kits running.
+                </p>
+
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                  {PRESETS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setAmount(value);
+                        setCustom("");
+                      }}
+                      className={`btn btn-sm ${
+                        !custom && amount === value ? "btn-primary" : "btn-outline btn-primary"
+                      }`}
+                    >
+                      ${value}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="form-control mt-4">
+                  <span className="label-text mb-1.5 font-medium">
+                    Or enter a custom amount
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    step="1"
+                    value={custom}
+                    onChange={(event) => setCustom(event.target.value)}
+                    placeholder="e.g. 75"
+                    className="input input-bordered w-full"
+                  />
+                </label>
+              </div>
+
+              <div className="rounded-xl bg-base-200/70 px-4 py-3 text-sm">
+                Total:{" "}
+                <strong className="text-primary">
+                  {formatMoney(finalAmount, session?.currency ?? "usd")}
+                </strong>
+              </div>
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="btn btn-primary w-full"
+              >
+                {busy && <span className="loading loading-spinner loading-sm" />}
+                {busy ? "Preparing checkout…" : "Proceed to payment"}
+              </button>
+
+              <p className="text-center text-[0.7rem] leading-relaxed text-base-content/50">
+                Payments are processed by Stripe. This platform never stores
+                your card details.
+              </p>
+            </form>
+          ) : session.mode === "stripe" && stripePromise ? (
+            <StripeForm
+              stripe={stripePromise}
+              clientSecret={session.clientSecret!}
+              amount={finalAmount}
+              busy={busy}
+              setBusy={setBusy}
+              onDone={(id) => void record(id, finalAmount)}
+            />
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-base-content/70">
+                {session.notice ??
+                  "Demo checkout – no real payment will be taken."}
+              </p>
               <button
                 type="button"
-                onClick={onClose}
                 disabled={busy}
-                aria-label="Close"
-                className="btn btn-ghost btn-sm btn-square text-primary-content"
+                onClick={() => void record("", finalAmount)}
+                className="btn btn-primary w-full"
               >
-                <FiX aria-hidden />
+                {busy && <span className="loading loading-spinner loading-sm" />}
+                Confirm {formatMoney(finalAmount, session.currency)}
               </button>
             </div>
-
-            <div className="px-6 py-5">
-              {step === 1 || !session ? (
-                <form onSubmit={startCheckout} className="space-y-5">
-                  <div>
-                    <p className="text-sm text-base-content/65">
-                      Choose an amount – every contribution keeps donation camps,
-                      transport and screening kits running.
-                    </p>
-
-                    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-                      {PRESETS.map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => {
-                            setAmount(value);
-                            setCustom("");
-                          }}
-                          className={`btn btn-sm ${
-                            !custom && amount === value ? "btn-primary" : "btn-outline btn-primary"
-                          }`}
-                        >
-                          ${value}
-                        </button>
-                      ))}
-                    </div>
-
-                    <label className="form-control mt-4">
-                      <span className="label-text mb-1.5 font-medium">
-                        Or enter a custom amount
-                      </span>
-                      <input
-                        type="number"
-                        min={1}
-                        step="1"
-                        value={custom}
-                        onChange={(event) => setCustom(event.target.value)}
-                        placeholder="e.g. 75"
-                        className="input input-bordered w-full"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="rounded-xl bg-base-200/70 px-4 py-3 text-sm">
-                    Total:{" "}
-                    <strong className="text-primary">
-                      {formatMoney(finalAmount, session?.currency ?? "usd")}
-                    </strong>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="btn btn-primary w-full"
-                  >
-                    {busy && <span className="loading loading-spinner loading-sm" />}
-                    {busy ? "Preparing checkout…" : "Proceed to payment"}
-                  </button>
-
-                  <p className="text-center text-[0.7rem] leading-relaxed text-base-content/50">
-                    Payments are processed by Stripe. This platform never stores
-                    your card details.
-                  </p>
-                </form>
-              ) : session.mode === "stripe" && stripePromise ? (
-                <StripeForm
-                  stripe={stripePromise}
-                  clientSecret={session.clientSecret!}
-                  amount={finalAmount}
-                  busy={busy}
-                  setBusy={setBusy}
-                  onDone={(id) => void record(id, finalAmount)}
-                />
-              ) : (
-                <div className="space-y-4">
-                  <p className="text-sm text-base-content/70">
-                    {session.notice ??
-                      "Demo checkout – no real payment will be taken."}
-                  </p>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void record("", finalAmount)}
-                    className="btn btn-primary w-full"
-                  >
-                    {busy && <span className="loading loading-spinner loading-sm" />}
-                    Confirm {formatMoney(finalAmount, session.currency)}
-                  </button>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

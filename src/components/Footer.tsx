@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import {
@@ -34,14 +32,6 @@ const socials = [
 ];
 
 export default function Footer() {
-  // `new Date()` at render time is an unstable value under Cache Components,
-  // so the copyright year is resolved after mount instead.
-  const [year, setYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
-
   return (
     <footer className="border-t border-base-300 bg-base-200/70">
       <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
@@ -128,7 +118,7 @@ export default function Footer() {
       <div className="border-t border-base-300">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-xs text-base-content/55 sm:flex-row">
           <p>
-            © {year ? `${year} ` : ""}
+            © <CopyrightYear />{" "}
             {site.name} – Blood Donation Application. All rights reserved.
           </p>
           <p>
@@ -139,4 +129,15 @@ export default function Footer() {
       </div>
     </footer>
   );
+}
+
+/**
+ * Copyright year. Cache Components forbids reading `new Date()` while the
+ * static shell is prerendered, so the read lives in a cached scope instead:
+ * the page stays fully static and the value is refreshed at most once a day.
+ */
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
 }
