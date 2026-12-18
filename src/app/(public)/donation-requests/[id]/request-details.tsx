@@ -18,6 +18,7 @@ import {
 import RequireAuth from "@/components/RequireAuth";
 import Avatar from "@/components/Avatar";
 import PageLoader from "@/components/PageLoader";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { BloodGroupBadge, StatusBadge } from "@/components/Badges";
 import { getJson, deleteJson, postJson, patchJson, apiErrorMessage } from "@/lib/api";
 import { formatDate, formatTime, timeAgo } from "@/lib/format";
@@ -33,6 +34,7 @@ function RequestDetailsContent({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -94,7 +96,6 @@ function RequestDetailsContent({ id }: { id: string }) {
 
   async function removeRequest() {
     if (!request) return;
-    if (!window.confirm("Delete this donation request permanently?")) return;
     setBusy(true);
     try {
       await deleteJson(`/donation-requests/${request.id}`);
@@ -103,6 +104,7 @@ function RequestDetailsContent({ id }: { id: string }) {
     } catch (err) {
       toast.error(apiErrorMessage(err));
       setBusy(false);
+      setConfirmDelete(false);
     }
   }
 
@@ -275,7 +277,7 @@ function RequestDetailsContent({ id }: { id: string }) {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void removeRequest()}
+                    onClick={() => setConfirmDelete(true)}
                     className="btn btn-outline btn-error btn-sm"
                   >
                     <FiTrash2 aria-hidden /> Delete
@@ -379,6 +381,15 @@ function RequestDetailsContent({ id }: { id: string }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this request?"
+        message={`"${request.recipientName}" will be permanently removed. This cannot be undone.`}
+        busy={busy}
+        onConfirm={() => void removeRequest()}
+        onClose={() => setConfirmDelete(false)}
+      />
     </>
   );
 }

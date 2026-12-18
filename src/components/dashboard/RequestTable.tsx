@@ -25,6 +25,7 @@ export default function RequestTable({ requests, emptyAction, rowActions }: Prop
             <th>Location</th>
             <th>Date &amp; time</th>
             <th>Status</th>
+            <th>Donor</th>
             <th className="text-right">Action</th>
           </tr>
         </thead>
@@ -52,6 +53,20 @@ export default function RequestTable({ requests, emptyAction, rowActions }: Prop
               </td>
               <td>
                 <StatusBadge status={request.status} />
+              </td>
+              <td className="text-sm">
+                {request.donorName ? (
+                  <>
+                    <p className="font-semibold">{request.donorName}</p>
+                    <p className="block text-xs text-base-content/50">
+                      {request.donorEmail}
+                    </p>
+                  </>
+                ) : (
+                  <span className="text-xs text-base-content/40">
+                    {request.status === "pending" ? "No donor yet" : "—"}
+                  </span>
+                )}
               </td>
               <td className="text-right">
                 {rowActions ? (

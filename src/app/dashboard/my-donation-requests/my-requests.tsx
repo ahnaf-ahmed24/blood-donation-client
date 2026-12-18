@@ -7,9 +7,10 @@ import toast from "react-hot-toast";
 import RequireAuth from "@/components/RequireAuth";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import RequestTable from "@/components/dashboard/RequestTable";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import PageLoader from "@/components/PageLoader";
 import Pagination from "@/components/Pagination";
-import { deleteJson, getJsonWithMeta } from "@/lib/api";
+import { apiErrorMessage, deleteJson, getJsonWithMeta, patchJson } from "@/lib/api";
 import type { DonationRequest, DonationStatus, PageMeta } from "@/types";
 import { DONATION_STATUSES } from "@/types";
 import useDeferredLoad from "@/hooks/useDeferredLoad";
@@ -23,6 +24,8 @@ function MyRequests() {
   const [meta, setMeta] = useState<PageMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<DonationRequest | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -50,14 +53,34 @@ function MyRequests() {
     setPage(1);
   }
 
-  async function remove(request: DonationRequest) {
-    if (!window.confirm(`Delete the request for ${request.recipientName}?`)) return;
+  async function remove() {
+    if (!pendingDelete) return;
+    setBusy(pendingDelete.id);
     try {
-      await deleteJson(`/donation-requests/${request.id}`);
+      await deleteJson(`/donation-requests/${pendingDelete.id}`);
       toast.success("Request deleted");
+      setPendingDelete(null);
       void load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not delete");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  /** Owner may only flip inprogress → done | canceled (server enforces too). */
+  async function setStatusValue(request: DonationRequest, value: DonationStatus) {
+    setBusy(request.id);
+    try {
+      await patchJson<DonationRequest>(`/donation-requests/${request.id}/status`, {
+        status: value,
+      });
+      toast.success(`${request.recipientName}'s request → ${value}`);
+      void load();
+    } catch (err) {
+      toast.error(apiErrorMessage(err));
+    } finally {
+      setBusy("");
     }
   }
 
@@ -132,24 +155,42 @@ function MyRequests() {
               )
             }
             rowActions={(request) => (
-              <div className="flex justify-end gap-1">
+              <div className="flex flex-wrap justify-end gap-1">
+                {request.status === "inprogress" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy === request.id}
+                      onClick={() => void setStatusValue(request, "done")}
+                      className="btn btn-ghost btn-success btn-xs"
+                    >
+                      Done
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy === request.id}
+                      onClick={() => void setStatusValue(request, "canceled")}
+                      className="btn btn-ghost btn-error btn-xs"
+                    >
+                      Cancel
+                    </button>
+                  </>
+                )}
                 <Link
                   href={`/donation-requests/${request.id}`}
                   className="btn btn-ghost btn-primary btn-xs"
                 >
                   View
                 </Link>
-                {request.status !== "done" && request.status !== "canceled" && (
-                  <Link
-                    href={`/dashboard/edit-donation-request/${request.id}`}
-                    className="btn btn-ghost btn-xs"
-                  >
-                    Edit
-                  </Link>
-                )}
+                <Link
+                  href={`/dashboard/edit-donation-request/${request.id}`}
+                  className="btn btn-ghost btn-xs"
+                >
+                  Edit
+                </Link>
                 <button
                   type="button"
-                  onClick={() => void remove(request)}
+                  onClick={() => setPendingDelete(request)}
                   aria-label="Delete request"
                   className="btn btn-ghost btn-error btn-xs btn-square"
                 >
@@ -157,6 +198,15 @@ function MyRequests() {
                 </button>
               </div>
             )}
+          />
+
+          <ConfirmDialog
+            open={pendingDelete !== null}
+            title="Delete this request?"
+            message={`"${pendingDelete?.recipientName}" will be permanently removed. This cannot be undone.`}
+            busy={busy === pendingDelete?.id}
+            onConfirm={() => void remove()}
+            onClose={() => setPendingDelete(null)}
           />
 
           <Pagination
