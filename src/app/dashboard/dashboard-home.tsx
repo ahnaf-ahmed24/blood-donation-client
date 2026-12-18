@@ -4,25 +4,28 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   FiArrowRight,
-  FiDollarSign,
   FiDroplet,
   FiPlusCircle,
   FiSearch,
+  FiTrash2,
 } from "react-icons/fi";
+import toast from "react-hot-toast";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import RequestTable from "@/components/dashboard/RequestTable";
 import AdminHome from "@/components/dashboard/AdminHome";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import PageLoader from "@/components/PageLoader";
-import { getJson } from "@/lib/api";
-import { formatMoney } from "@/lib/format";
+import { apiErrorMessage, deleteJson, getJson, patchJson } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import type { AdminStats, DonationRequest } from "@/types";
+import type { AdminStats, DonationRequest, DonationStatus } from "@/types";
 import useDeferredLoad from "@/hooks/useDeferredLoad";
 
 /** Donor / volunteer home: welcome + the three most recent requests. */
 function RecentRequests({ title }: { title: string }) {
   const [requests, setRequests] = useState<DonationRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<DonationRequest | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -41,6 +44,42 @@ function RecentRequests({ title }: { title: string }) {
     };
   }, []);
 
+  /** Owner may only flip inprogress → done | canceled (server enforces too). */
+  async function setStatusValue(request: DonationRequest, value: DonationStatus) {
+    setBusy(request.id);
+    try {
+      const updated = await patchJson<DonationRequest>(
+        `/donation-requests/${request.id}/status`,
+        { status: value }
+      );
+      setRequests((current) =>
+        current.map((item) => (item.id === request.id ? updated : item))
+      );
+      toast.success(`${request.recipientName}'s request → ${value}`);
+    } catch (err) {
+      toast.error(apiErrorMessage(err));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setBusy(pendingDelete.id);
+    try {
+      await deleteJson(`/donation-requests/${pendingDelete.id}`);
+      setRequests((current) =>
+        current.filter((item) => item.id !== pendingDelete.id)
+      );
+      toast.success("Request deleted");
+    } catch (err) {
+      toast.error(apiErrorMessage(err));
+    } finally {
+      setBusy("");
+      setPendingDelete(null);
+    }
+  }
+
   if (loading) return <PageLoader label="Loading your requests…" />;
 
   // Requirement: hidden entirely when the user has no requests.
@@ -48,78 +87,79 @@ function RecentRequests({ title }: { title: string }) {
 
   return (
     <div className="mt-6">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-bold">{title}</h2>
+      <h2 className="mb-3 text-base font-bold">{title}</h2>
+      <RequestTable
+        requests={requests}
+        rowActions={(request) => (
+          <div className="flex flex-wrap justify-end gap-1">
+            {request.status === "inprogress" && (
+              <>
+                <button
+                  type="button"
+                  disabled={busy === request.id}
+                  onClick={() => void setStatusValue(request, "done")}
+                  className="btn btn-ghost btn-success btn-xs"
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  disabled={busy === request.id}
+                  onClick={() => void setStatusValue(request, "canceled")}
+                  className="btn btn-ghost btn-error btn-xs"
+                >
+                  Cancel
+                </button>
+              </>
+            )}
+            <Link
+              href={`/dashboard/edit-donation-request/${request.id}`}
+              className="btn btn-ghost btn-xs"
+            >
+              Edit
+            </Link>
+            <button
+              type="button"
+              onClick={() => setPendingDelete(request)}
+              aria-label="Delete request"
+              className="btn btn-ghost btn-error btn-xs btn-square"
+            >
+              <FiTrash2 size={13} aria-hidden />
+            </button>
+            <Link
+              href={`/donation-requests/${request.id}`}
+              className="btn btn-ghost btn-primary btn-xs"
+            >
+              View <FiArrowRight size={12} aria-hidden />
+            </Link>
+          </div>
+        )}
+      />
+
+      {/* Spec: the "view my all request" button sits below the table. */}
+      <div className="mt-4 flex justify-end">
         <Link
           href="/dashboard/my-donation-requests"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-all hover:gap-2.5"
+          className="btn btn-outline btn-primary btn-sm"
         >
-          View my all requests <FiArrowRight size={14} aria-hidden />
+          View My All Request <FiArrowRight size={14} aria-hidden />
         </Link>
       </div>
-      <RequestTable requests={requests} />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete this request?"
+        message={`"${pendingDelete?.recipientName}" will be permanently removed. This cannot be undone.`}
+        busy={busy === pendingDelete?.id}
+        onConfirm={() => void confirmDelete()}
+        onClose={() => setPendingDelete(null)}
+      />
     </div>
   );
 }
 
-/** Volunteer home: funding total + platform wide quick actions. */
-function VolunteerHome() {
-  const [funding, setFunding] = useState<number | null>(null);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const data = await getJson<{ totalAmount: number }>("/stats/funding");
-        setFunding(data?.totalAmount ?? 0);
-      } catch {
-        setFunding(null);
-      }
-    })();
-  }, []);
-
-  return (
-    <>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-soft">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50">
-            <FiDollarSign aria-hidden /> Total funds
-          </p>
-          <p className="mt-2 text-3xl font-extrabold text-success">
-            {funding === null ? "—" : formatMoney(funding)}
-          </p>
-          <p className="mt-1 text-xs text-base-content/55">
-            raised by the community to date
-          </p>
-          <Link href="/funding" className="btn btn-outline btn-success btn-sm mt-4">
-            Open funding page
-          </Link>
-        </div>
-
-        <div className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-soft">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50">
-            <FiDroplet aria-hidden /> Your volunteer tools
-          </p>
-          <div className="mt-3 flex flex-col gap-2">
-            <Link href="/dashboard/all-blood-donation-request" className="btn btn-primary btn-sm justify-start">
-              Review all blood requests
-            </Link>
-            <Link href="/donation-requests" className="btn btn-outline btn-primary btn-sm justify-start">
-              Public request directory
-            </Link>
-            <Link href="/search" className="btn btn-outline btn-primary btn-sm justify-start">
-              <FiSearch aria-hidden /> Search donors
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <RecentRequests title="Latest donation requests" />
-    </>
-  );
-}
-
 /** Admin home – stat cards + charts, per the brief. */
-function AdminOverview() {
+function AdminOverview({ welcomeName, canManageUsers }: { welcomeName: string; canManageUsers: boolean }) {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -152,7 +192,7 @@ function AdminOverview() {
     );
   }
 
-  return <AdminHome stats={stats} />;
+  return <AdminHome stats={stats} welcomeName={welcomeName} canManageUsers={canManageUsers} />;
 }
 
 export default function DashboardPage() {
@@ -162,16 +202,19 @@ export default function DashboardPage() {
 
   const firstName = profile.name.split(" ")[0];
 
-  if (profile.role === "admin") return <AdminOverview />;
+  // Spec: the volunteer home is the same overview as the admin home.
+  if (profile.role === "admin" || profile.role === "volunteer") {
+    return (
+      <AdminOverview welcomeName={firstName} canManageUsers={profile.role === "admin"} />
+    );
+  }
 
   return (
     <>
       <DashboardHeader
         title={`Welcome back, ${firstName} 👋`}
         description={
-          profile.role === "volunteer"
-            ? "You help keep the request directory accurate. Here is everything at a glance."
-            : `Thanks for being a registered ${profile.bloodGroup} donor in ${profile.district}. Every response you make gets blood to someone faster.`
+          `Thanks for being a registered ${profile.bloodGroup} donor in ${profile.district}. Every response you make gets blood to someone faster.`
         }
         actions={
           <Link
@@ -253,11 +296,7 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {profile.role === "volunteer" ? (
-        <VolunteerHome />
-      ) : (
-        <RecentRequests title="Your recent donation requests" />
-      )}
+      <RecentRequests title="Your recent donation requests" />
     </>
   );
 }

@@ -41,8 +41,16 @@ const tooltipStyle = {
   color: "var(--color-base-content)",
 };
 
-/** Admin dashboard home: three stat cards + the required chart section. */
-export default function AdminHome({ stats }: { stats: AdminStats }) {
+/** Admin dashboard home: welcome + three stat cards + the required chart section. */
+export default function AdminHome({
+  stats,
+  welcomeName,
+  canManageUsers = true,
+}: {
+  stats: AdminStats;
+  welcomeName: string;
+  canManageUsers?: boolean;
+}) {
   const [range, setRange] = useState<Range>("daily");
 
   const { totals, charts } = stats;
@@ -80,13 +88,15 @@ export default function AdminHome({ stats }: { stats: AdminStats }) {
   return (
     <>
       <DashboardHeader
-        title="Admin overview"
+        title={`Welcome back, ${welcomeName} 👋`}
         description="Live totals for the whole platform plus how donation activity is trending."
         actions={
           <>
-            <Link href="/dashboard/all-users" className="btn btn-outline btn-primary btn-sm">
-              Manage users
-            </Link>
+            {canManageUsers && (
+              <Link href="/dashboard/all-users" className="btn btn-outline btn-primary btn-sm">
+                Manage users
+              </Link>
+            )}
             <Link
               href="/dashboard/all-blood-donation-request"
               className="btn btn-primary btn-sm"
