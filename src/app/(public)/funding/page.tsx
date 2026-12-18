@@ -7,6 +7,7 @@ import PageLoader from "@/components/PageLoader";
 import SectionHeading from "@/components/SectionHeading";
 import Pagination from "@/components/Pagination";
 import GiveFundModal from "@/components/funding/GiveFundModal";
+import AosInit from "@/components/AosInit";
 import { getJsonWithMeta } from "@/lib/api";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Funding, PageMeta } from "@/types";
@@ -198,6 +199,9 @@ function FundingContent() {
         onClose={() => setModalOpen(false)}
         onFunded={handleFunded}
       />
+
+      {/* Must stay last: AOS only touches the elements above once they are hydrated. */}
+      <AosInit />
     </>
   );
 }

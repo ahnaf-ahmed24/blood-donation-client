@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { FiDownload, FiSearch, FiUser } from "react-icons/fi";
 import toast from "react-hot-toast";
 import SectionHeading from "@/components/SectionHeading";
+import AosInit from "@/components/AosInit";
 import { BloodGroupBadge } from "@/components/Badges";
 import Avatar from "@/components/Avatar";
 import { getEnvelope } from "@/lib/api";
@@ -251,6 +252,9 @@ export default function SearchPage() {
           </div>
         )}
       </section>
+
+      {/* Must stay last: AOS only touches the elements above once they are hydrated. */}
+      <AosInit />
     </>
   );
 }
