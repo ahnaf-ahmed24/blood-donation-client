@@ -1,0 +1,14 @@
+# Vercel uploads only what the Next.js build needs. Vercel does NOT read
+# .gitignore (only built-in exclusions like node_modules), so every local
+# secret and stale build artifact must be excluded here explicitly.
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.vercel
+*.log
+.git
+.idea
+.vscode
+.DS_Store
