@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import PageLoader from "@/components/PageLoader";
+import ProfileError from "@/components/ProfileError";
 import type { Role } from "@/types";
 
 interface Props {
@@ -23,7 +24,8 @@ interface Props {
  *     authoritative profile arrives, then redirect unauthorized roles.
  */
 export default function RequireAuth({ children, roles }: Props) {
-  const { session, isLoading, profile, profileLoading } = useAuth();
+  const { session, isLoading, profile, profileLoading, profileError, refreshProfile, signOut } =
+    useAuth();
   const router = useRouter();
 
   const needsRoleCheck = Boolean(roles?.length);
@@ -56,8 +58,20 @@ export default function RequireAuth({ children, roles }: Props) {
   if (isLoading || !session) return <PageLoader label="Checking your session…" />;
 
   // Signed in but we do not know the role yet.
-  if (needsRoleCheck && (profileLoading || !profile)) {
+  if (needsRoleCheck && profileLoading) {
     return <PageLoader label="Loading your dashboard…" />;
+  }
+
+  // The role check needs the profile and the request failed after its retries.
+  // Offer a retry instead of spinning forever on a transient outage.
+  if (needsRoleCheck && !profile) {
+    return (
+      <ProfileError
+        message={profileError ?? "We could not load your profile."}
+        onRetry={() => void refreshProfile()}
+        onSignOut={() => void signOut()}
+      />
+    );
   }
 
   // Unauthorized role → redirect in flight, render nothing in the meantime.

@@ -167,14 +167,26 @@ function AdminOverview({ welcomeName, canManageUsers }: { welcomeName: string; c
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    try {
-      const data = await getJson<AdminStats>("/stats/overview");
-      setStats(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load statistics");
-    } finally {
-      setLoading(false);
+
+    // Retry before surfacing an error: a cold API instance can drop the first
+    // request, and the dashboard should heal itself rather than asking the
+    // user to click through a transient outage.
+    let message = "Could not load statistics";
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const data = await getJson<AdminStats>("/stats/overview");
+        setStats(data);
+        setLoading(false);
+        return;
+      } catch (err) {
+        message = err instanceof Error ? err.message : "Could not load statistics";
+        if (attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, 700 * attempt));
+        }
+      }
     }
+    setError(message);
+    setLoading(false);
   }, []);
 
   useDeferredLoad(load);

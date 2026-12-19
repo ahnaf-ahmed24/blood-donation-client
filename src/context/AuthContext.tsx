@@ -10,7 +10,7 @@ import {
 } from "react";
 import { authClient } from "@/lib/auth-client";
 import useDeferredLoad from "@/hooks/useDeferredLoad";
-import api from "@/lib/api";
+import api, { apiErrorMessage } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/token";
 import type { ApiEnvelope, Profile } from "@/types";
 
@@ -22,6 +22,8 @@ interface AuthContextValue {
   /** Authoritative profile (role/status) loaded from the Express API. */
   profile: Profile | null;
   profileLoading: boolean;
+  /** Set when a signed-in user's profile could not be fetched after retries. */
+  profileError: string | null;
   isAuthenticated: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -33,22 +35,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, isPending, refetch } = authClient.useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const loadProfile = useCallback(async () => {
     setProfileLoading(true);
-    try {
-      const token = await getAccessToken();
-      if (!token) {
-        setProfile(null);
-        return;
+    setProfileError(null);
+
+    // A cold API instance can drop the very first request, so retry before
+    // giving up. Without this a single transient failure left the dashboard on
+    // an endless loader with no way out.
+    let lastError: unknown = null;
+    let loaded: Profile | null = null;
+    let succeeded = false;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        // Force a fresh JWT on the retries: the cached one may be the one that
+        // was just rejected.
+        const token = await getAccessToken(attempt > 1);
+        if (!token) throw new Error("no-access-token");
+
+        const response = await api.get<ApiEnvelope<Profile>>("/users/me");
+        loaded = response.data?.data ?? null;
+        succeeded = true;
+        break;
+      } catch (error) {
+        lastError = error;
       }
-      const response = await api.get<ApiEnvelope<Profile>>("/users/me");
-      setProfile(response.data?.data ?? null);
-    } catch {
-      setProfile(null);
-    } finally {
-      setProfileLoading(false);
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, 700 * attempt));
+      }
     }
+
+    setProfile(loaded);
+    if (!succeeded) {
+      setProfileError(
+        lastError instanceof Error && lastError.message === "no-access-token"
+          ? "Your session could not be verified – please sign in again."
+          : apiErrorMessage(lastError, "We could not reach your profile.")
+      );
+    } else if (!loaded) {
+      setProfileError("We could not read your profile.");
+    }
+    setProfileLoading(false);
   }, []);
 
   const syncAuth = useCallback(() => {
@@ -58,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!session) {
       setProfile(null);
+      setProfileError(null);
       clearAccessToken();
       setProfileLoading(false);
       return;
@@ -86,11 +116,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: isPending,
       profile,
       profileLoading,
+      profileError,
       isAuthenticated: Boolean(session),
       refreshProfile: loadProfile,
       signOut,
     }),
-    [session, isPending, profile, profileLoading, loadProfile, signOut]
+    [session, isPending, profile, profileLoading, profileError, loadProfile, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

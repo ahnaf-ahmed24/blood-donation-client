@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 import Logo from "@/components/Logo";
 import PageLoader from "@/components/PageLoader";
+import ProfileError from "@/components/ProfileError";
 import Avatar from "@/components/Avatar";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
@@ -59,7 +60,8 @@ const NAV: NavItem[] = [
  * Collapses into an off-canvas drawer below `lg`.
  */
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const { profile, profileLoading, isLoading, isAuthenticated, signOut } = useAuth();
+  const { profile, profileLoading, profileError, isLoading, isAuthenticated, signOut, refreshProfile } =
+    useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -73,8 +75,20 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return <PageLoader label="Checking your session…" />;
   }
 
-  if (profileLoading || !profile) {
+  if (profileLoading) {
     return <PageLoader label="Loading your dashboard…" />;
+  }
+
+  // Signed in but the profile request failed after its retries: show a
+  // recoverable error rather than spinning forever.
+  if (!profile) {
+    return (
+      <ProfileError
+        message={profileError ?? "We could not load your profile."}
+        onRetry={() => void refreshProfile()}
+        onSignOut={() => void handleSignOut()}
+      />
+    );
   }
 
   const items = NAV.filter(
