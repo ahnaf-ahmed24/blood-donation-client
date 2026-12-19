@@ -4,8 +4,8 @@
 
 | | |
 | --- | --- |
-| **Live URL (frontend)** | `https://<your-app>.vercel.app` — *replace after deploying* |
-| **Live URL (API)** | `https://<your-api>.onrender.com/api` — *replace after deploying* |
+| **Live URL (frontend)** | https://lifelink-blood-donation-app.vercel.app |
+| **Live URL (API)** | https://lifelink-api.vercel.app/api |
 | **Client repo** | https://github.com/ahnaf-ahmed24/blood-donation-client |
 | **Server repo** | https://github.com/ahnaf-ahmed24/blood-donation-server |
 
@@ -129,17 +129,17 @@ npm run dev               # http://localhost:3000
 
 ## Deployment
 
-1. **API (Render / Railway / any Node host)**
-   - Build command: `npm install && npm run build`
-   - Start command: `npm start`
+Both apps deploy to **Vercel** — this repo ships `vercel.json` (`framework: nextjs`) plus a `.vercelignore` that keeps secrets and stale build artifacts out of the upload.
+
+1. **API** (`server/`, `vercel.json` sets `framework: express` and `regions: ["iad1"]`)
+   - Root directory `server/`, build `npm install && npm run build`, start `npm start`.
    - Set every variable from `server/.env.example`, using a real MongoDB Atlas URI.
-   - Add the deployed client URL to `CORS_ORIGINS`.
-2. **Client (Vercel)**
+   - Add the deployed client URL to `CORS_ORIGINS` / `CLIENT_URL`.
+2. **Client** (this repo)
    - Framework: Next.js, root directory `client/`.
    - Set every variable from `client/.env.example`, pointing `NEXT_PUBLIC_API_URL` at the deployed API and `BETTER_AUTH_URL` / `NEXT_PUBLIC_SITE_URL` at the deployed client URL.
    - `JWT_SECRET` must be identical to the server's.
-3. Replace the placeholder live URLs at the top of this README.
-4. Create your admin: `cd server && npm run make-admin -- --email=you@example.com`.
+3. Create your admin: `cd server && npm run make-admin -- --email=you@example.com`.
 
 ### Production checklist
 - ✅ No CORS, 404 or 504 errors — the API allows only the configured client origins, unknown URLs hit the custom `not-found.tsx`, and every request has an error boundary.
